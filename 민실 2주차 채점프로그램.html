@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>민실 1주차 스터디 채점 프로그램</title>
+
+<style>
+
+body{
+font-family: Arial;
+margin:40px;
+}
+
+textarea{
+width:700px;
+height:120px;
+font-size:18px;
+padding:10px;
+}
+
+.problem{
+margin-bottom:40px;
+}
+
+.result{
+margin-top:10px;
+font-size:18px;
+line-height:1.6;
+}
+
+.wrong{
+color:red;
+font-weight:bold;
+}
+
+button{
+font-size:20px;
+padding:10px 30px;
+margin-top:40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>민실 2주차 스터디 채점 프로그램</h2>
+
+<div id="exam"></div>
+
+<img src="https://i.namu.wiki/i/qxU6aXEmsX8QxrnyT4mzmNAPto9M0Y7DTteM6wuw0HUv-ZJ02oo62ajoc-nFO3qPUtsV94wqc6yzJM4UYQg6Eg.webp"
+onclick="gradeAll()"
+style="cursor:pointer; width:200px;">
+
+<script>
+
+const answers = {
+
+1:"원고에게, 피고 김동부는 50,000,000원, 피고 김동부와 연대하여 위 돈 중 피고 주선미는 30,000,000원, 피고 김이안은 20,000,000원 및 위 각 돈에 대한 2021. 8. 2.부터 다 갚는 날까지 연 12%의 비율로 계산한 돈을 각 지급하라.",
+2:"원고에게, 피고 김동부, 김진화는 연대하여 50,000,000원, 위 피고들과 연대하여 위 돈 중 피고 주선미는 30,000,000원, 피고 김이안은 20,000,000원 및 위 각 돈에 대한 2021. 8. 2.부터 다 갚는 날까지 연 12%의 비율로 계산한 돈을 각 지급하라.",
+3:"원고에게, 피고 갑은 100,000,000원, 피고 을은 피고 갑과 연대하여 위 돈 중 80,000,000원 및 위 각 돈에 대한 이 사건 소장 부본 송달일 다음 날부터 다 갚는 날까지 연 12%의 비율로 계산한 돈을 각 지급하라.",
+4:"서울 동대문구 이문동 169 대 125㎡에 관하여, 가. 피고 갑은 피고 을에게 2021. 3. 31. 매매를 원인으로 한, 나. 피고 을은 피고 병에게 2021. 4. 4. 매매를 원인으로 한, 다. 피고 병은 원고에게 2021. 11. 14. 매매를 원인으로 한 각 소유권이전등기절차를 이행하라.",
+5:"피고들은 원고에게 서울 마포구 공덕동 143-1 대 350㎡ 중 각 3분의 1 지분에 관하여 각 2021. 1. 17. 매매를 원인으로 한 소유권이전등기절차를 이행하라.",
+6:"피고는 원고에게 김포시 장기동 71 대 123㎡에 관하여 2018. 1. 10. 근저당권설정계약을 원인으로 한 채권최고액 80,000,000원, 채무자 피고의 근저당권설정등기절차를 이행하라."
+
+}
+
+function buildPage(){
+
+let html=""
+
+for(let i in answers){
+
+html+=`
+<div class="problem">
+<h3>${i}번</h3>
+
+<textarea id="answer${i}" placeholder="답 입력"></textarea>
+
+<div id="result${i}" class="result"></div>
+</div>
+`
+
+}
+
+document.getElementById("exam").innerHTML=html
+
+}
+
+function buildLCS(a,b){
+
+let m=a.length
+let n=b.length
+
+let dp=Array.from({length:m+1},()=>Array(n+1).fill(0))
+
+for(let i=1;i<=m;i++){
+for(let j=1;j<=n;j++){
+
+if(a[i-1]===b[j-1]){
+dp[i][j]=dp[i-1][j-1]+1
+}else{
+dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1])
+}
+
+}
+}
+
+return dp
+
+}
+
+function highlight(user,correct){
+
+let dp=buildLCS(correct,user)
+
+let i=correct.length
+let j=user.length
+let result=""
+
+while(i>0 && j>0){
+
+if(correct[i-1]===user[j-1]){
+result=user[j-1]+result
+i--
+j--
+}
+else if(dp[i][j-1] >= dp[i-1][j]){
+result='<span class="wrong">'+user[j-1]+'</span>'+result
+j--
+}
+else{
+i--
+}
+
+}
+
+while(j>0){
+result='<span class="wrong">'+user[j-1]+'</span>'+result
+j--
+}
+
+return result
+
+}
+
+function lcsLength(a,b){
+
+let dp=buildLCS(a,b)
+return dp[a.length][b.length]
+
+}
+
+function gradeAll(){
+
+for(let i in answers){
+
+let user=document.getElementById("answer"+i).value.trim()
+let correct=answers[i]
+
+let lcs=lcsLength(correct,user)
+
+let wrongCount=(correct.length+user.length)-2*lcs
+
+let colored=highlight(user,correct)
+
+document.getElementById("result"+i).innerHTML=
+"<b>틀린 개수: "+wrongCount+"개</b><br><br>"+
+colored+
+"<br><br><b>정답</b><br>"+correct
+
+}
+
+}
+
+buildPage()
+
+</script>
+
+</body>
+</html>
